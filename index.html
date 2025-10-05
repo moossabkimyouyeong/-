@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Google 보안 경고</title>
+<link rel="manifest" href="manifest.json" />
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+<style>
+body {
+  font-family: "Roboto", sans-serif;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+}
+input, button {
+  padding: 10px;
+  margin: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+button {
+  background: #1a73e8;
+  color: #fff;
+  border: none;
+}
+</style>
+</head>
+<body>
+<h2>🔔 Google 보안 경고</h2>
+<p>알림에 표시할 내용을 입력하세요.</p>
+<input id="msg" placeholder="예: 의심스러운 로그인 감지됨" style="width:80%" />
+<button id="sendBtn">알림 보내기</button>
+
+<script>
+document.getElementById("sendBtn").onclick = async () => {
+  const msg = document.getElementById("msg").value || "의심스러운 로그인 감지됨";
+  if (!("Notification" in window)) {
+    alert("이 브라우저는 알림을 지원하지 않습니다.");
+    return;
+  }
+  if (Notification.permission !== "granted") {
+    const p = await Notification.requestPermission();
+    if (p !== "granted") {
+      alert("알림 권한이 허용되지 않았습니다.");
+      return;
+    }
+  }
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (reg) {
+    reg.showNotification("Google 보안 경고", {
+      body: msg,
+      icon: "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_default_1x_r2.png",
+      vibrate: [200, 100, 200],
+      tag: "prank"
+    });
+  } else {
+    alert("서비스워커 등록이 안 됐어요.");
+  }
+};
+</script>
+</body>
+</html>
